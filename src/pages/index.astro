@@ -1,194 +1,54 @@
 ---
-import {
-	getEmDashCollection,
-	getTermsForEntries,
-	getSiteSettings,
-} from "emdash";
-import Base from "../layouts/Base.astro";
-import PostCard from "../components/PostCard.astro";
-import { resolveBlogSiteIdentity } from "../utils/site-identity";
+import homeBodyHtml from "../data/vietoffice-home-body.html?raw";
+import homeJsonLd from "../data/vietoffice-jsonld.json?raw";
+import { isSiteNoIndex, NOINDEX_DIRECTIVE } from "../utils/robots";
 
-// Limit to what we render (1 featured + 6 grid). The DB does the slicing
-// instead of fetching every post and discarding the tail in JS.
-const POSTS_PER_PAGE = 7;
+export const prerender = false;
 
-const [{ entries: posts, cacheHint }, settings] = await Promise.all([
-	getEmDashCollection("posts", {
-		orderBy: { published_at: "desc" },
-		limit: POSTS_PER_PAGE + 1, // +1 to detect "view all" need
-	}),
-	getSiteSettings(),
-]);
-const { siteTitle, siteTagline } = resolveBlogSiteIdentity(settings);
-
-if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
-
-// Trim the lookahead post used to detect overflow
-const visiblePosts = posts.slice(0, POSTS_PER_PAGE);
-const hasMorePosts = posts.length > POSTS_PER_PAGE;
-
-// Find the first post with a featured image for the hero
-const featuredPost = visiblePosts.find((p) => p.data.featured_image);
-const featuredIndex = featuredPost ? visiblePosts.indexOf(featuredPost) : -1;
-
-// Get remaining posts (exclude featured if found, limit to 6 for grid)
-const gridPosts = visiblePosts
-	.filter((_, i) => i !== featuredIndex)
-	.slice(0, 6);
-
-// Single batched query for tags across the featured post + grid posts.
-// Avoids the N+1 pattern of calling getEntryTerms() per entry.
-// Bylines are already hydrated on entry.data.bylines by getEmDashCollection.
-const tagEntryIds = [
-	...(featuredPost ? [featuredPost.data.id] : []),
-	...gridPosts.map((p) => p.data.id),
-];
-const tagsByEntry = await getTermsForEntries("posts", tagEntryIds, "tag");
-
-const featuredTags = featuredPost
-	? (tagsByEntry.get(featuredPost.data.id) ?? []).map((t) => ({
-			slug: t.slug,
-			label: t.label,
-		}))
-	: [];
-
-const gridPostsWithTags = gridPosts.map((post) => ({
-	post,
-	tags: (tagsByEntry.get(post.data.id) ?? []).map((t) => ({
-		slug: t.slug,
-		label: t.label,
-	})),
-}));
+const siteNoIndex = isSiteNoIndex();
+const jsonLd = homeJsonLd.trim();
 ---
 
-<Base title={siteTitle} description={siteTagline}>
-	<header class="band intro">
-		<div class="frame home-intro">
-			<div>
-				<p class="eyebrow">Blog</p>
-				<h1 class="intro__title">{siteTitle}</h1>
-				{siteTagline && <p class="intro__subtitle">{siteTagline}</p>}
-			</div>
-			<a
-				href="/rss.xml"
-				type="application/rss+xml"
-				class="btn btn--ghost btn--sm home-intro__rss"
-			>
-				<svg
-					viewBox="0 0 24 24"
-					fill="none"
-					stroke="currentColor"
-					stroke-width="1.75"
-					stroke-linecap="round"
-					stroke-linejoin="round"
-					aria-hidden="true"
-				>
-					<path d="M4 11a9 9 0 0 1 9 9"></path>
-					<path d="M4 4a16 16 0 0 1 16 16"></path>
-					<circle cx="5" cy="19" r="1"></circle>
-				</svg>
-				RSS feed
-			</a>
-		</div>
-	</header>
-
-	{
-		posts.length === 0 ? (
-			<section class="band section">
-				<div class="frame">
-					<div class="empty-state">
-						<h2 class="empty-state__title">No posts yet</h2>
-						<p class="empty-state__text">
-							Create your first post in the admin panel.
-						</p>
-						<div class="empty-state__actions">
-							<a href="/_emdash/admin/content/posts/new" class="btn">
-								Create a post
-							</a>
-						</div>
-					</div>
-				</div>
-			</section>
-		) : (
-			<>
-				{featuredPost && (
-					<section class="band section">
-						<div class="frame">
-							<PostCard
-								post={featuredPost}
-								tags={featuredTags}
-								variant="feature"
-								headingLevel={2}
-								priority
-							/>
-						</div>
-					</section>
-				)}
-
-				{gridPostsWithTags.length > 0 && (
-					<section class="band section" aria-labelledby="latest-posts">
-						<div class="frame">
-							<div class="section-head">
-								<h2 id="latest-posts" class="section-head__title">
-									Latest posts
-								</h2>
-								{hasMorePosts && (
-									<a href="/posts" class="arrow-link">
-										View all<span class="sr-only"> posts</span>
-										<svg
-											viewBox="0 0 24 24"
-											fill="none"
-											stroke="currentColor"
-											stroke-width="1.75"
-											stroke-linecap="round"
-											stroke-linejoin="round"
-											aria-hidden="true"
-										>
-											<path d="M5 12h14" />
-											<path d="m12 5 7 7-7 7" />
-										</svg>
-									</a>
-								)}
-							</div>
-							<div class="post-grid">
-								{gridPostsWithTags.map(({ post, tags }) => (
-									<PostCard
-										post={post}
-										tags={tags}
-										variant="card"
-										headingLevel={3}
-									/>
-								))}
-							</div>
-						</div>
-					</section>
-				)}
-			</>
-		)
-	}
-</Base>
-
-<style>
-	.home-intro {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) auto;
-		align-items: end;
-		gap: var(--spacing-6) var(--spacing-8);
-	}
-
-	/* Lifts the pill from the line box's bottom onto the last line's baseline */
-	.home-intro__rss {
-		margin-block-end: var(--spacing-2);
-	}
-
-	@media (max-width: 720px) {
-		.home-intro {
-			grid-template-columns: minmax(0, 1fr);
-		}
-
-		.home-intro__rss {
-			justify-self: start;
-			margin-block-end: 0;
-		}
-	}
-</style>
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+{siteNoIndex && (
+	<>
+		<meta name="robots" content={NOINDEX_DIRECTIVE} />
+		<meta name="googlebot" content={NOINDEX_DIRECTIVE} />
+	</>
+)}
+<title>Văn Phòng TP.HCM, Hiểu Trọn Từng Tòa Nhà | VietOffice</title>
+<meta name="description" content="Hệ thống VietOffice kết nối 423 tòa nhà văn phòng cho thuê tại TP.HCM (Hạng A, B, C, Trọn gói, Nguyên căn) cập nhật địa giới Phường mới 2026.">
+<link rel="canonical" href="https://vietoffice.vn/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="VietOffice">
+<meta property="og:locale" content="vi_VN">
+<meta property="og:title" content="Văn Phòng TP.HCM, Hiểu Trọn Từng Tòa Nhà | VietOffice">
+<meta property="og:description" content="Hệ thống VietOffice kết nối 423 tòa nhà văn phòng cho thuê tại TP.HCM (Hạng A, B, C, Trọn gói, Nguyên căn) cập nhật địa giới Phường mới 2026.">
+<meta property="og:url" content="https://vietoffice.vn/">
+<meta property="og:image" content="https://vietoffice.vn/uploads/_nho/1200/thuvien/slider-png-20261108083104jrjBI1nrb8.webp">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#06233c">
+<script is:inline>if (location.hash.length > 1) { document.documentElement.classList.add("vo-deep"); setTimeout(function () { document.documentElement.classList.remove("vo-deep"); }, 6000); }
+function navigateSlug(s) { location.hash = String(s || "").replace(/^https?:\/\/vietoffice\.vn\/?/i, ""); }</script>
+<noscript><style>.vo-deep #vo-app-stage { visibility: visible !important; }</style></noscript>
+<link rel="icon" href="https://vietoffice.vn/uploads/version/fico-ico-20211124160949f9CNr64III.ico">
+<link rel="preconnect" href="https://vietoffice.vn">
+<link rel="preload" as="image" href="https://vietoffice.vn/uploads/_nho/1200/thuvien/slider-png-20261108083104jrjBI1nrb8.webp" media="(min-width: 768px)" fetchpriority="high">
+<link rel="preload" as="image" href="https://vietoffice.vn/uploads/_nho/480/thuvien/slider-png-20261108083104jrjBI1nrb8.webp" media="(max-width: 767px)" fetchpriority="high">
+<script is:inline type="application/ld+json" id="vo-jsonld" set:html={jsonLd} />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Noto+Serif+Display:ital,wght@0,500;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/vietoffice/styles.css?v=e8114ecc92">
+</head>
+<body class="prod-mode">
+<Fragment set:html={homeBodyHtml} />
+<script is:inline>window.VO_CHI_TRANG_CHU=true;</script>
+<script is:inline src="/vietoffice/vietoffice_real_db.js?v=a051473145" defer></script>
+<script is:inline src="/vietoffice/vietoffice_app.js?v=25d60405ea" defer></script>
+</body>
+</html>

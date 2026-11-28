@@ -10,6 +10,7 @@ import { createPublicPageContext } from "emdash/page";
 import LiveSearch from "emdash/ui/search";
 import { Font } from "astro:assets";
 import { getSiteLocale } from "../utils/locale";
+import { isSiteNoIndex, NOINDEX_DIRECTIVE } from "../utils/robots";
 import { resolveBlogSiteIdentity } from "../utils/site-identity";
 import "../styles/tokens.css";
 import "../styles/theme.css";
@@ -63,6 +64,9 @@ const fullTitle = titleIncludesSiteName ? title : `${title} — ${siteTitle}`;
 const menu = menuResult.data;
 const menuItems = menu?.items ?? [];
 
+const siteNoIndex = isSiteNoIndex();
+const effectiveRobots = siteNoIndex ? NOINDEX_DIRECTIVE : robots;
+
 // Build public page context for plugin contributions
 // SEO data is passed here and rendered securely by EmDashHead
 const pageCtx = createPublicPageContext({
@@ -75,7 +79,7 @@ const pageCtx = createPublicPageContext({
 	canonical,
 	image,
 	content,
-	seo: { ogImage: image, robots },
+	seo: { ogImage: image, robots: effectiveRobots },
 	articleMeta: { publishedTime, modifiedTime, author },
 	siteName: siteTitle,
 });
@@ -112,6 +116,7 @@ const year = new Date().getFullYear();
 	<head>
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		{siteNoIndex && <meta name="googlebot" content={NOINDEX_DIRECTIVE} />}
 		<Font cssVariable="--font-body" preload />
 		<Font cssVariable="--font-mono" />
 		<title>{fullTitle}</title>

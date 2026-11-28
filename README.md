@@ -1,68 +1,33 @@
-# EmDash Blog Template (Cloudflare)
+# VietOffice Site (Staging / Foundation)
 
-A clean, minimal blog built with [EmDash](https://github.com/emdash-cms/emdash) and deployed on Cloudflare Workers with D1 and R2.
+Nền tảng website **VietOffice** xây dựng trên [Astro](https://astro.build/) + [EmDash CMS](https://docs.emdashcms.com/) và triển khai trên **Cloudflare Workers** (D1 + R2 + Static Assets).
 
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/emdash-cms/templates/tree/main/blog-cloudflare)
+## Kiến trúc hiện tại
 
-![Blog template homepage](https://raw.githubusercontent.com/emdash-cms/emdash/main/assets/templates/blog/latest/homepage-light-desktop.jpg)
+- **Trang chủ (`/`)**: Triển khai nguyên bản giao diện mới từ `VietOffice_Trang_Chu_Moi.html` (`src/pages/index.astro`, `src/data/vietoffice-home-body.html`, `src/data/vietoffice-jsonld.json`, cùng tài sản tĩnh tại `public/vietoffice/`).
+- **CMS EmDash**: Giữ nguyên toàn bộ hệ thống quản trị `/_emdash/admin`, D1 (`vietoffice-db`), R2 (`vietoffice-media`) và các route nội dung (`/posts`, `/pages/:slug`, `/category/:slug`, `/tag/:slug`, `/search`, `/rss.xml`).
 
-## What's Included
+## Cờ chặn Google crawl & index (`SITE_NOINDEX`)
 
-- Featured post hero on the homepage
-- Post archive with reading time estimates
-- Category and tag archives
-- Full-text search
-- RSS feed
-- SEO metadata and JSON-LD
-- Dark/light mode
+Mặc định dự án bật **4 lớp chặn lập chỉ mục** để an toàn khi gửi link xem thử cho khách hàng (tránh trùng lặp nội dung với `vietoffice.vn`):
 
-## Pages
+1. **`wrangler.jsonc`**: `"vars": { "SITE_NOINDEX": "true" }` (mặc định fail-closed là `true`).
+2. **`/robots.txt`** (`src/pages/robots.txt.ts`): Trả về `User-agent: *` + `Disallow: /` (không khai báo Sitemap).
+3. **HTTP Header `X-Robots-Tag`**: `src/worker.ts` (mọi route SSR/API) và `public/_headers` (mọi tệp tĩnh) đều gắn `X-Robots-Tag: noindex, nofollow, noarchive, nosnippet, noimageindex`, đồng thời chặn `/sitemap.xml` và `/sitemap-*.xml` (trả HTTP 404).
+4. **HTML Meta Tags**: `src/pages/index.astro` và `src/layouts/Base.astro` gắn `<meta name="robots" ...>` và `<meta name="googlebot" ...>`.
 
-| Page | Route |
-|---|---|
-| Homepage | `/` |
-| All posts | `/posts` |
-| Single post | `/posts/:slug` |
-| Category archive | `/category/:slug` |
-| Tag archive | `/tag/:slug` |
-| Search | `/search` |
-| Static pages | `/pages/:slug` |
-| 404 | fallback |
+### Cách tắt `noindex` khi chuyển sang production
 
-## Screenshots
+1. Đổi `"SITE_NOINDEX": "false"` trong `wrangler.jsonc`.
+2. Xóa dòng `X-Robots-Tag` trong `public/_headers`.
+3. Chạy `pnpm deploy`.
 
-| | Desktop | Mobile |
-|---|---|---|
-| Light | ![homepage light desktop](https://raw.githubusercontent.com/emdash-cms/emdash/main/assets/templates/blog/latest/homepage-light-desktop.jpg) | ![homepage light mobile](https://raw.githubusercontent.com/emdash-cms/emdash/main/assets/templates/blog/latest/homepage-light-mobile.jpg) |
-| Dark | ![homepage dark desktop](https://raw.githubusercontent.com/emdash-cms/emdash/main/assets/templates/blog/latest/homepage-dark-desktop.jpg) | ![homepage dark mobile](https://raw.githubusercontent.com/emdash-cms/emdash/main/assets/templates/blog/latest/homepage-dark-mobile.jpg) |
-
-## Infrastructure
-
-- **Runtime:** Cloudflare Workers
-- **Database:** D1
-- **Storage:** R2
-- **Framework:** Astro with `@astrojs/cloudflare`
-
-## Local Development
+## Phát triển & Triển khai
 
 ```bash
 pnpm install
-pnpm dev
+pnpm dev        # Chạy local tại http://localhost:4321
+pnpm typecheck  # Kiểm tra kiểu TypeScript & Astro
+pnpm build      # Build production
+pnpm deploy     # Build và triển khai lên Cloudflare Workers
 ```
-
-Open http://localhost:4321/_emdash/admin and complete the setup wizard. EmDash runs database migrations and applies the blog seed during setup. The site is available at http://localhost:4321.
-
-## Deploying
-
-```bash
-pnpm wrangler login
-pnpm deploy
-```
-
-The first deployment provisions the named D1 database and R2 bucket from `wrangler.jsonc`. See [Deploy to Cloudflare](https://docs.emdashcms.com/deployment/cloudflare/) for production setup, or use the deploy button above.
-
-## See Also
-
-- [Node.js variant](../blog) -- same template using SQLite and local file storage
-- [All templates](../)
-- [EmDash documentation](https://docs.emdashcms.com/)
