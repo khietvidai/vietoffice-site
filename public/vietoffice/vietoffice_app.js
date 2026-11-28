@@ -489,17 +489,17 @@ function renderHome() {
       <div class="wrap">
         <div class="lx-so-sanh-dau">
           <div>
-            <span class="sec-kicker">Trước buổi khảo sát đầu tiên</span>
-            <h2 class="sec-title" id="lx-so-sanh-h">Tường tận tòa nhà trước khi bước vào.</h2>
+            <span class="sec-kicker">Trước khi mất cả tuần đi xem</span>
+            <h2 class="sec-title" id="lx-so-sanh-h">Đừng đi xem khi chưa rõ tổng tiền.</h2>
           </div>
           <div class="lx-so-sanh-chu">
-            <p class="sec-sub">Giá thuê chỉ là dòng đầu tiên trên hồ sơ.</p>
-            <p class="sec-sub">Uy tín chủ đầu tư, độ thoáng mặt sàn, hướng nắng mỗi ngày và từng điều khoản thuê mới là điều gắn bó cùng doanh nghiệp suốt nhiều năm.</p>
+            <p class="sec-sub">Cùng diện tích và cùng Hạng A, nhưng tổng tiền mỗi tháng có thể chênh cả trăm triệu vì phí quản lý, tiền cọc và cách chia sàn.</p>
+            <p class="sec-sub">Vì vậy VietOffice đặt sẵn 3 tòa thật ngay bên dưới: bấm chọn diện tích để thấy ngay tổng tiền thật trước khi hẹn đi xem.</p>
           </div>
         </div>
         <figure class="lx-to">
           <div class="lx-to-dau">
-            <span class="lx-to-nhan">Hồ sơ mẫu · ba tòa Hạng A</span>
+            <span class="lx-to-nhan">So sánh thực tế · 3 tòa Hạng A</span>
             <div class="lx-to-chon">
               <span class="lx-to-nhan" id="lx-to-chon-nhan">Chi phí cho <span id="lx-to-dien-tich">${lxToArea} m²</span></span>
               <div class="lx-dien-tich" role="group" aria-labelledby="lx-to-chon-nhan">
@@ -2831,6 +2831,7 @@ const EN_DICT = {
   "Phường mới 2026 có văn phòng cho thuê, đối chiếu Nghị quyết 1685.": "2026 new wards with offices for lease, mapped to Resolution 1685.",
   "15 phút": "15 min",
   "Để có bảng so sánh tổng chi phí, trong giờ làm việc.": "To receive a total-cost comparison, during office hours.",
+  "Trước khi mất cả tuần đi xem": "Before you spend a week on site visits",
   "Trước buổi khảo sát đầu tiên": "Before your first site visit",
   "Một tờ so sánh, đủ để chọn nơi đội ngũ làm việc nhiều năm.": "One comparison sheet, enough to choose where your team will work for years.",
   "Chọn diện tích đội ngũ cần; tổng chi phí được tính lại từ giá chào hiện tại.": "Pick the floor area your team needs; the total is recalculated from current asking rents.",
@@ -2905,10 +2906,10 @@ const EN_DICT = {
   "Văn phòng TP.HCM, chọn khi đã hiểu trọn từng tòa nhà.": "Offices in Ho Chi Minh City, chosen with a full understanding of each building.",
   "Nhận hồ sơ 5 tòa": "Get 5 building dossiers",
   "Để nhận hồ sơ năm tòa phù hợp, trong giờ làm việc.": "To receive five matching building dossiers, during office hours.",
-  "Tường tận tòa nhà trước khi bước vào.": "Know the building before you step inside.",
-  "Giá thuê chỉ là dòng đầu tiên trên hồ sơ.": "Rent is only the first line of the dossier.",
-  "Uy tín chủ đầu tư, độ thoáng mặt sàn, hướng nắng mỗi ngày và từng điều khoản thuê mới là điều gắn bó cùng doanh nghiệp suốt nhiều năm.": "The calibre of ownership, floor plate proportion, daily light and lease terms are what stay with your business for years.",
-  "Hồ sơ mẫu · ba tòa Hạng A": "Sample dossier · three Grade A buildings",
+  "Đừng đi xem khi chưa rõ tổng tiền.": "Know the real monthly total before you tour.",
+  "Cùng diện tích và cùng Hạng A, nhưng tổng tiền mỗi tháng có thể chênh cả trăm triệu vì phí quản lý, tiền cọc và cách chia sàn.": "Same area and same Grade A tier, yet monthly totals can differ by thousands of dollars once management fees, deposits and floor plates add up.",
+  "Vì vậy VietOffice đặt sẵn 3 tòa thật ngay bên dưới: bấm chọn diện tích để thấy ngay tổng tiền thật trước khi hẹn đi xem.": "That is why VietOffice puts three real buildings side by side below: pick your area to see the real monthly cost before booking a viewing.",
+  "So sánh thực tế · 3 tòa Hạng A": "Live comparison · 3 Grade A buildings",
   "Chi phí cho": "Cost for",
   "Chủ đầu tư": "Owner",
   "Quy mô": "Scale",
