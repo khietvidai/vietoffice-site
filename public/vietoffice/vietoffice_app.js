@@ -796,9 +796,9 @@ function renderHome() {
             <p class="cta-sub">Chuyên viên phụ trách khu vực gửi hồ sơ 5 tòa đang có diện tích trống phù hợp với đội ngũ.</p>
           </div>
           <form class="cta-form js-filter-zone" novalidate onsubmit="return submitLead(event,'home')">
-            <div class="lx-truong"><label for="cta-company-input">Họ tên hoặc công ty *</label><input class="cta-input" id="cta-company-input" type="text" placeholder="VD: Công ty ABC" autocomplete="name" required></div>
-            <div class="lx-truong"><label for="cta-phone-input">Số điện thoại hoặc Zalo *</label><input class="cta-input" id="cta-phone-input" type="tel" placeholder="VD: 0905 220 055" autocomplete="tel" required></div>
-            <div class="lx-truong cta-input-wide"><label for="cta-need-input">Đội ngũ cần gì?</label><input class="cta-input" id="cta-need-input" type="text" placeholder="VD: 40 người, Quận 1, hai phòng họp"></div>
+            <div class="lx-truong"><label for="cta-company-input">Họ tên hoặc doanh nghiệp *</label><input class="cta-input" id="cta-company-input" type="text" placeholder="Người phụ trách · Tên doanh nghiệp" autocomplete="name" required></div>
+            <div class="lx-truong"><label for="cta-phone-input">Số điện thoại hoặc Zalo *</label><input class="cta-input" id="cta-phone-input" type="tel" placeholder="Số Zalo hoặc di động nhận hồ sơ" autocomplete="tel" required></div>
+            <div class="lx-truong cta-input-wide"><label for="cta-need-input">Nhu cầu mặt bằng của đội ngũ</label><input class="cta-input" id="cta-need-input" type="text" placeholder="Quy mô nhân sự, khu vực ưu tiên, ngân sách dự kiến hoặc ngày cần nhận bàn giao..."></div>
             <button type="submit" class="cta-submit">Nhận hồ sơ 5 tòa</button>
             <div id="form-confirm-home" class="form-confirm">Đã nhận yêu cầu. Hồ sơ được gửi trong 15 phút giờ làm việc.</div>
             <p class="lead-privacy">Thông tin chỉ dùng để VietOffice liên hệ tư vấn cho quý khách.</p>
@@ -1604,8 +1604,8 @@ function renderPdp(b) {
             </div>
             <div class="psc-body">
               <form class="js-filter-zone lx-psc-form" novalidate onsubmit="return submitLead(event,'pdp')">
-                <div class="lx-truong"><label for="pdp-name-inp">Họ tên hoặc công ty *</label><input class="js-inp" id="pdp-name-inp" type="text" placeholder="VD: Công ty ABC" autocomplete="name" required></div>
-                <div class="lx-truong"><label for="pdp-phone-inp">Số điện thoại hoặc Zalo *</label><input class="js-inp" id="pdp-phone-inp" type="tel" placeholder="VD: 0905 220 055" autocomplete="tel" required></div>
+                <div class="lx-truong"><label for="pdp-name-inp">Họ tên hoặc doanh nghiệp *</label><input class="js-inp" id="pdp-name-inp" type="text" placeholder="Người phụ trách · Tên doanh nghiệp" autocomplete="name" required></div>
+                <div class="lx-truong"><label for="pdp-phone-inp">Số điện thoại hoặc Zalo *</label><input class="js-inp" id="pdp-phone-inp" type="tel" placeholder="Số Zalo hoặc di động nhận hồ sơ" autocomplete="tel" required></div>
                 <div class="lx-truong"><label for="pdp-need-inp">Nhu cầu</label><input class="js-inp" id="pdp-need-inp" type="text" value="Xem riêng, khoảng ${defaultArea} m²"></div>
                 <button type="submit" class="cmp-btn-primary">Đặt lịch xem riêng</button>
                 <div id="form-confirm-pdp" class="lead-msg" style="display:none;">Đã nhận lịch khảo sát ${esc(b.name)}. Chuyên viên gọi xác nhận trong 15 phút giờ làm việc.</div>
@@ -2983,7 +2983,7 @@ const EN_DICT = {
   "Tư vấn riêng · phản hồi trong 15 phút giờ làm việc": "Private advisory · reply within 15 minutes in office hours",
   "Cho chúng tôi biết đội ngũ cần gì.": "Tell us what your team needs.",
   "Chuyên viên phụ trách khu vực gửi 5 tòa đang có diện tích trống phù hợp, kèm tổng chi phí hằng tháng.": "Your area specialist sends 5 buildings with suitable space available, with the total monthly cost.",
-  "Họ tên hoặc công ty *": "Name or company *", "Đội ngũ cần gì?": "What does your team need?", "VD: Công ty ABC": "E.g. ABC Company", "VD: 0905 220 055": "E.g. 0905 220 055", "VD: 40 người, Quận 1, hai phòng họp": "E.g. 40 people, District 1, two meeting rooms",
+  "Họ tên hoặc doanh nghiệp *": "Name or company *", "Nhu cầu mặt bằng của đội ngũ": "Workspace brief for your team", "Người phụ trách · Tên doanh nghiệp": "Contact name · Company", "Số Zalo hoặc di động nhận hồ sơ": "Direct phone or Zalo for the dossier", "Quy mô nhân sự, khu vực ưu tiên, ngân sách dự kiến hoặc ngày cần nhận bàn giao...": "Headcount, preferred area, target budget, or desired move-in date...",
   "Số điện thoại hoặc Zalo *": "Phone or Zalo *",
   "Đội ngũ cần gì? VD: 40 người, Quận 1, hai phòng họp": "What does your team need? E.g. 40 people, District 1, two meeting rooms",
   "Họ tên hoặc công ty": "Name or company",
