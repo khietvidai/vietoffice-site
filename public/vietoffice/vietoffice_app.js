@@ -387,7 +387,7 @@ function renderHome() {
       <div class="wrap hero-inner">
         <div class="lx-hero-dong">
         <div class="hero-editorial">
-          <div class="hero-eyebrow" id="hero-eyebrow">VietOffice · Tư vấn thuê văn phòng TP.HCM</div>
+          <div class="hero-eyebrow" id="hero-eyebrow">VietOffice · Cho thuê văn phòng TP.HCM</div>
           <h1 class="hero-h1" id="hero-h1">Văn phòng TP.HCM, chọn khi đã hiểu trọn từng tòa nhà.</h1>
           <p class="hero-lead" id="hero-lead">VietOffice giữ hồ sơ thật của ${fmtNum(s.totalBuildings)} tòa nhà, từ chủ đầu tư, mặt sàn, hướng tòa tới điều khoản và chi phí, để gửi quý khách năm lựa chọn đáng đến xem.</p>
           <p class="hero-fresh">Dữ liệu giỏ hàng cập nhật ngày ${ngay}</p>
@@ -2820,7 +2820,7 @@ const EN_DICT = {
   "hoặc": "or", "nhắn Zalo": "message us on Zalo", "để chúng tôi nhận yêu cầu.": "so we can take your request.",
   "Nhận bảng so sánh chi tiết": "Get the detailed comparison",
   "Đã đạt tối đa 4 tòa nhà — mở bảng So sánh để gỡ bớt.": "Maximum of 4 buildings — open Compare to remove one.",
-  "VietOffice · Tư vấn thuê văn phòng TP.HCM": "VietOffice · Office leasing advisory, Ho Chi Minh City",
+  "VietOffice · Cho thuê văn phòng TP.HCM": "VietOffice · Office for lease, Ho Chi Minh City",
   "Thuê văn phòng TP.HCM, biết trước tổng chi phí.": "Office space in Ho Chi Minh City, with the total cost known upfront.",
   "Thêm tiêu chí: phường mới, mức giá": "More criteria: new ward, price range",
   "Mức giá (không bắt buộc)": "Price range (optional)",
@@ -3166,11 +3166,11 @@ function applyI18n(lang) {
   const ld = document.getElementById("hero-lead");
   if (!h1) return;
   if (lang === "en") {
-    ey.textContent = "VietOffice · Office leasing advisory, Ho Chi Minh City";
+    ey.textContent = "VietOffice · Office for lease, Ho Chi Minh City";
     h1.textContent = "Offices in Ho Chi Minh City, chosen with a full understanding of each building.";
     ld.textContent = `VietOffice keeps a real dossier on ${fmtNum(DB.stats.totalBuildings)} buildings, from owner, floor plates and orientation to terms and cost, so we can send you five options worth visiting.`;
   } else {
-    ey.textContent = "VietOffice · Tư vấn thuê văn phòng TP.HCM";
+    ey.textContent = "VietOffice · Cho thuê văn phòng TP.HCM";
     h1.textContent = "Văn phòng TP.HCM, chọn khi đã hiểu trọn từng tòa nhà.";
     ld.textContent = `VietOffice giữ hồ sơ thật của ${fmtNum(DB.stats.totalBuildings)} tòa nhà, từ chủ đầu tư, mặt sàn, hướng tòa tới điều khoản và chi phí, để gửi quý khách năm lựa chọn đáng đến xem.`;
   }
