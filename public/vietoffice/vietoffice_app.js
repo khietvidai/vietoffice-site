@@ -207,40 +207,136 @@ function cardHtml(b, useLink = true) {
 
 
 const LX_TO_AREAS = [200, 300, 500];
+const LX_VND_RATE = 25500;
 let lxToArea = 200;
 
 function lxGonTen(n) { return String(n || "").replace(/^Tòa nhà /, ""); }
 function lxGonDt(s) { return String(s || "").replace(/\s+,/g, ",").replace(/m2\b/g, "m²").replace(/(\d),(\d{3})/g, "$1.$2").replace(/\b(\d{4,})\b/g, n => fmtNum(Number(n))); }
+function lxFmtVnd(usd) {
+  const m = (usd * LX_VND_RATE) / 1e6;
+  if (m >= 1000) return `${(m / 1000).toFixed(2).replace(".", ",")} tỷ`;
+  return `${Math.round(m)} triệu`;
+}
+function lxCalcToa(b, area) {
+  const rent = Math.round((b.priceNum || 0) * area);
+  const pql = Math.round((b.pqlNum || 0) * area);
+  const vat = Math.round((rent + pql) * 0.10);
+  const total = rent + pql + vat;
+  const effPerM2 = (((b.priceNum || 0) + (b.pqlNum || 0)) * 1.1).toFixed(1).replace(/\.0$/, "").replace(".", ",");
+  const depM = parseInt(String(b.deposit || "3"), 10) || 3;
+  const depUsd = total * depM;
+  return { rent, pql, vat, total, effPerM2, depM, depUsd };
+}
+function lxShortAddr(addr) {
+  return String(addr || "").replace(/,\s*TP\.?\s*Hồ Chí Minh.*$/i, "").replace(/Phường\s+/g, "P. ").trim();
+}
+function lxShortPark(s) {
+  return String(s || "Theo tòa nhà").replace(/\/tháng/gi, "").replace(/\s+/g, " ").trim();
+}
 
-function lxHoSoChiPhi(b, area) {
-  return (b.areaList || []).includes(area) && b.priceNum > 0
-    ? `${fmtNum((b.priceNum + (b.pqlNum || 0)) * area)} USD`
-    : "Theo yêu cầu";
+function lxChenhHtml(area) {
+  const ds = lxHoSoDs();
+  if (!ds.length) return "";
+  const calc = ds.map(b => lxCalcToa(b, area));
+  const minT = Math.min(...calc.map(c => c.total));
+  const maxT = Math.max(...calc.map(c => c.total));
+  const gapM = maxT - minT;
+  const gapY = gapM * 12;
+  const minDep = Math.min(...calc.map(c => c.depUsd));
+  const maxDep = Math.max(...calc.map(c => c.depUsd));
+  return `
+    <div class="lx-chenh-o">
+      <span class="lx-chenh-lbl">Chênh lệch mỗi tháng (${area} m²)</span>
+      <strong class="lx-chenh-val">+${fmtNum(gapM)} USD</strong>
+      <span class="lx-chenh-sub">≈ ${lxFmtVnd(gapM)} VNĐ / tháng giữa thấp nhất và cao nhất</span>
+    </div>
+    <div class="lx-chenh-o">
+      <span class="lx-chenh-lbl">Chênh lệch cộng dồn 1 năm</span>
+      <strong class="lx-chenh-val lx-chenh-cam">+${fmtNum(gapY)} USD</strong>
+      <span class="lx-chenh-sub">≈ ${lxFmtVnd(gapY)} VNĐ / năm (chưa gồm điện lạnh ngoài giờ)</span>
+    </div>
+    <div class="lx-chenh-o">
+      <span class="lx-chenh-lbl">Tiền đặt cọc cần sẵn lúc ký (3 tháng)</span>
+      <strong class="lx-chenh-val">${fmtNum(minDep)} – ${fmtNum(maxDep)} USD</strong>
+      <span class="lx-chenh-sub">≈ ${lxFmtVnd(minDep)} – ${lxFmtVnd(maxDep)} VNĐ tiền mặt giữ chỗ</span>
+    </div>`;
 }
 
 function lxHoSo(area) {
   const ds = lxHoSoDs();
-  return ds.map(b => `
-    <article class="lx-hs-the">
-      <h3 class="lx-hs-ten">${esc(lxGonTen(b.name))}<span>${esc(bDist(b))}</span></h3>
-      <p class="lx-hs-dong"><span>Chủ đầu tư</span><strong>${esc(b.investor || "Đang cập nhật")}</strong></p>
-      <p class="lx-hs-dong"><span>Quy mô</span><strong>${[b.floors ? `${b.floors} tầng` : "", b.basements ? `${b.basements} hầm` : ""].filter(Boolean).join(" · ") || "Đang cập nhật"}</strong></p>
-      <p class="lx-hs-dong"><span>Sàn điển hình</span><strong>${esc(lxGonDt(b.floorArea) || "Đang cập nhật")}</strong></p>
-      <p class="lx-hs-dong"><span>Hướng tòa nhà</span><strong>${esc(b.dir || "Đang cập nhật")}</strong></p>
-      <p class="lx-hs-dong"><span>Đặt cọc · Thanh toán</span><strong>${esc(b.deposit)} · ${esc(b.payment)}</strong></p>
-      <p class="lx-hs-dong lx-hs-chi-phi"><span>Thuê + phí quản lý mỗi tháng</span><strong data-lx-chi-phi="${b.id}">${lxHoSoChiPhi(b, area)}</strong></p>
-    </article>`).join("");
+  const calcs = ds.map(b => lxCalcToa(b, area));
+  const minT = Math.min(...calcs.map(c => c.total));
+  const maxT = Math.max(...calcs.map(c => c.total)) || 1;
+  return ds.map((b, i) => {
+    const c = calcs[i];
+    const diff = c.total - minT;
+    const isBest = diff === 0;
+    const rW = ((c.rent / maxT) * 100).toFixed(1);
+    const pW = ((c.pql / maxT) * 100).toFixed(1);
+    const vW = ((c.vat / maxT) * 100).toFixed(1);
+    const acInc = /đã bao gồm/i.test(String(b.ac || ""));
+    const quyMo = [b.floors ? `${b.floors} tầng` : "", b.basements ? `${b.basements} hầm` : "", lxGonDt(b.floorArea) ? `Sàn ${lxGonDt(b.floorArea)}` : ""].filter(Boolean).join(" · ");
+    return `
+    <article class="lx-hs-the${isBest ? " is-best" : ""}" data-lx-bid="${b.id}">
+      <div class="lx-hs-media">
+        <img src="${imgUrl(b.thumb)}" alt="${esc(b.name)}" width="420" height="236" loading="lazy" decoding="async">
+        <span class="lx-hs-tag${isBest ? " is-best" : ""}">${isBest ? "Tiết kiệm nhất nhóm" : `+${fmtNum(diff)} USD / tháng`}</span>
+        <span class="lx-hs-dist">${esc(bDist(b))}</span>
+      </div>
+      <div class="lx-hs-head">
+        <h3 class="lx-hs-ten">${esc(lxGonTen(b.name))}</h3>
+        <p class="lx-hs-addr">${esc(lxShortAddr(b.addr))}</p>
+      </div>
+      <div class="lx-hs-tong">
+        <span class="lx-hs-tong-lbl">Tổng thực chi / tháng (PQL + VAT 10%)</span>
+        <strong class="lx-hs-tong-val" data-lx-chi-phi="${b.id}">${fmtNum(c.total)} USD</strong>
+        <span class="lx-hs-tong-sub">≈ ${lxFmtVnd(c.total)} VNĐ · ${c.effPerM2} USD/m² thực tế</span>
+        <div class="lx-hs-bar" aria-hidden="true">
+          <span class="lx-bar-rent" style="width:${rW}%"></span><span class="lx-bar-pql" style="width:${pW}%"></span><span class="lx-bar-vat" style="width:${vW}%"></span>
+        </div>
+      </div>
+      <dl class="lx-hs-break">
+        <div><dt>Giá chào thuê (net)</dt><dd><span>${b.priceNum} USD/m²</span><strong>${fmtNum(c.rent)} USD</strong></dd></div>
+        <div><dt>Phí quản lý (PQL)</dt><dd><span>+${b.pqlNum} USD/m²</span><strong>+${fmtNum(c.pql)} USD</strong></dd></div>
+        <div><dt>Thuế VAT (10%)</dt><dd><span>Trên thuê + PQL</span><strong>+${fmtNum(c.vat)} USD</strong></dd></div>
+        <div class="lx-hs-dep"><dt>Đặt cọc lúc ký (${c.depM} tháng)</dt><dd><span>≈ ${lxFmtVnd(c.depUsd)} VNĐ</span><strong>${fmtNum(c.depUsd)} USD</strong></dd></div>
+      </dl>
+      <dl class="lx-hs-ops">
+        <div><dt>Điện lạnh giờ HC</dt><dd class="${acInc ? "is-ok" : "is-warn"}">${acInc ? "Đã bao gồm" : "Chưa bao gồm"}</dd></div>
+        <div><dt>Gửi xe máy · Ô tô</dt><dd>${esc(lxShortPark(b.moto))} · ${esc(lxShortPark(b.car))}</dd></div>
+      </dl>
+      <div class="lx-hs-spec">
+        <p><span>Quy mô</span><strong>${esc(quyMo)}</strong></p>
+        <p><span>Hướng · Chủ đầu tư</span><strong>${esc(b.dir)} · ${esc(b.investor)}</strong></p>
+      </div>
+      <div class="lx-hs-act">
+        <button type="button" class="lx-hs-btn-pri" onclick="lxBaoGiaToa(${b.id})">Nhận báo giá tòa này</button>
+        <button type="button" class="lx-hs-btn-cmp" data-cmp-id="${b.id}" onclick="toggleCompare(${b.id})">${ICO_CMP}</button>
+      </div>
+    </article>`;
+  }).join("");
+}
+
+function lxBaoGiaToa(id) {
+  const b = BLDG_BY_ID.get(id);
+  const need = document.getElementById("cta-need-input");
+  if (need && b) need.value = `${lxGonTen(b.name)} (${bDist(b)}), khoảng ${lxToArea} m²`;
+  const box = document.getElementById("concierge-cta-box");
+  if (box) box.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
+  setTimeout(() => { const inp = document.getElementById("cta-company-input"); if (inp) inp.focus(); }, 420);
+  if (b) showToast(`Đã điền sẵn ${lxGonTen(b.name)} · ${lxToArea} m² vào biểu mẫu nhận báo giá.`);
 }
 
 function setLxArea(area, btn) {
   lxToArea = area;
   document.querySelectorAll("[data-lx-area]").forEach(x => x.setAttribute("aria-pressed", String(x === btn)));
-  lxHoSoDs().forEach(b => {
-    const el = document.querySelector(`[data-lx-chi-phi="${b.id}"]`);
-    if (el) el.textContent = lxHoSoChiPhi(b, area);
-  });
   const cap = document.getElementById("lx-to-dien-tich");
   if (cap) cap.textContent = `${area} m²`;
+  const bar = document.getElementById("lx-chenh-bar");
+  if (bar) bar.innerHTML = lxChenhHtml(area);
+  const grid = document.getElementById("lx-ho-so-grid");
+  if (grid) grid.innerHTML = lxHoSo(area);
+  syncCompareUI();
 }
 
 let lxXoayTimer = null, lxXoayIdx = 0, lxXoayDungTay = false;
@@ -266,7 +362,7 @@ function lxHoSoDs() {
     out.push(b); ten.add(k); quan.add(b.dist);
     if (out.length === 3) break;
   }
-  return out;
+  return out.sort((a, c) => (a.priceNum + (a.pqlNum || 0)) - (c.priceNum + (c.pqlNum || 0)));
 }
 
 let lxXoayCache = null;
@@ -499,16 +595,27 @@ function renderHome() {
         </div>
         <figure class="lx-to">
           <div class="lx-to-dau">
-            <span class="lx-to-nhan">So sánh thực tế · 3 tòa Hạng A</span>
+            <div class="lx-to-meta">
+              <span class="lx-to-nhan">So sánh thực tế · 3 tòa Hạng A</span>
+              <div class="lx-to-legend" aria-hidden="true">
+                <span><i class="lx-dot-rent"></i>Thuê net</span>
+                <span><i class="lx-dot-pql"></i>Phí quản lý</span>
+                <span><i class="lx-dot-vat"></i>VAT 10%</span>
+              </div>
+            </div>
             <div class="lx-to-chon">
-              <span class="lx-to-nhan" id="lx-to-chon-nhan">Chi phí cho <span id="lx-to-dien-tich">${lxToArea} m²</span></span>
+              <span class="lx-to-nhan" id="lx-to-chon-nhan">Diện tích <span id="lx-to-dien-tich">${lxToArea} m²</span></span>
               <div class="lx-dien-tich" role="group" aria-labelledby="lx-to-chon-nhan">
                 ${LX_TO_AREAS.map(a => `<button type="button" data-lx-area="${a}" aria-pressed="${a === lxToArea}" onclick="setLxArea(${a}, this)">${a} m²</button>`).join("")}
               </div>
             </div>
           </div>
-          <div class="lx-ho-so">${lxHoSo(lxToArea)}</div>
-          <figcaption>Theo dữ liệu VietOffice ngày ${ngay}. Hồ sơ gửi quý khách có thêm giờ điều hòa, phí ngoài giờ, bãi xe và tiền cọc của từng tòa.</figcaption>
+          <div class="lx-chenh-bar" id="lx-chenh-bar" aria-live="polite">${lxChenhHtml(lxToArea)}</div>
+          <div class="lx-ho-so" id="lx-ho-so-grid">${lxHoSo(lxToArea)}</div>
+          <div class="lx-to-chan">
+            <figcaption>Tính từ dữ liệu VietOffice ngày ${ngay} (tỷ giá tham khảo 25.500 VNĐ/USD). Chưa gồm phí gửi xe và điện lạnh ngoài giờ.</figcaption>
+            <button type="button" class="lx-to-mo-cmp" onclick="openCompareModal()">So sánh 4 tòa bất kỳ trong ${fmtNum(DB.buildings.length)} tòa ${ICO_ARROW_R}</button>
+          </div>
         </figure>
       </div>
     </section>
@@ -2910,6 +3017,22 @@ const EN_DICT = {
   "Cùng diện tích và cùng Hạng A, nhưng tổng tiền mỗi tháng có thể chênh cả trăm triệu vì phí quản lý, tiền cọc và cách chia sàn.": "Same area and same Grade A tier, yet monthly totals can differ by thousands of dollars once management fees, deposits and floor plates add up.",
   "Vì vậy VietOffice đặt sẵn 3 tòa thật ngay bên dưới: bấm chọn diện tích để thấy ngay tổng tiền thật trước khi hẹn đi xem.": "That is why VietOffice puts three real buildings side by side below: pick your area to see the real monthly cost before booking a viewing.",
   "So sánh thực tế · 3 tòa Hạng A": "Live comparison · 3 Grade A buildings",
+  "Thuê net": "Net rent",
+  "Phí quản lý (PQL)": "Management fee",
+  "Giá chào thuê (net)": "Asking net rent",
+  "Thuế VAT (10%)": "VAT (10%)",
+  "Trên thuê + PQL": "On rent + mgmt fee",
+  "Tổng thực chi / tháng (PQL + VAT 10%)": "True monthly cost (incl. mgmt + 10% VAT)",
+  "Chênh lệch cộng dồn 1 năm": "1-year cumulative gap",
+  "Tiền đặt cọc cần sẵn lúc ký (3 tháng)": "Upfront deposit at signing (3 months)",
+  "Tiết kiệm nhất nhóm": "Lowest in group",
+  "Điện lạnh giờ HC": "Office-hours A/C",
+  "Đã bao gồm": "Included",
+  "Chưa bao gồm": "Not included",
+  "Gửi xe máy · Ô tô": "Motorbike · Car parking",
+  "Hướng · Chủ đầu tư": "Orientation · Developer",
+  "Nhận báo giá tòa này": "Request quote for this tower",
+  "Diện tích": "Area",
   "Chi phí cho": "Cost for",
   "Chủ đầu tư": "Owner",
   "Quy mô": "Scale",
@@ -2969,6 +3092,17 @@ function enTok(s) {
 }
 
 const EN_RULES = [
+  [/^Chênh lệch mỗi tháng \((\d+) m²\)$/, "Monthly gap ($1 m²)"],
+  [/^Đặt cọc lúc ký \((\d+) tháng\)$/, "Signing deposit ($1 months)"],
+  [/^≈ (.+) VNĐ \/ tháng giữa thấp nhất và cao nhất$/, m => `≈ ${m[1].replace(/tỷ/g, "B").replace(/triệu/g, "M").replace(/,(\d)/g, ".$1")} VND / month (lowest vs highest)`],
+  [/^≈ (.+) VNĐ \/ năm \(chưa gồm điện lạnh ngoài giờ\)$/, m => `≈ ${m[1].replace(/tỷ/g, "B").replace(/triệu/g, "M").replace(/,(\d)/g, ".$1")} VND / year (excl. overtime A/C)`],
+  [/^≈ (.+) VNĐ tiền mặt giữ chỗ$/, m => `≈ ${m[1].replace(/tỷ/g, "B").replace(/triệu/g, "M").replace(/,(\d)/g, ".$1")} VND upfront cash deposit`],
+  [/^≈ (.+) VNĐ · (.+) USD\/m² thực tế$/, m => `≈ ${m[1].replace(/tỷ/g, "B").replace(/triệu/g, "M").replace(/,(\d)/g, ".$1")} VND · ${m[2].replace(",", ".")} USD/m² all-in`],
+  [/^≈ (.+) VNĐ$/, m => `≈ ${m[1].replace(/tỷ/g, "B").replace(/triệu/g, "M").replace(/,(\d)/g, ".$1")} VND`],
+  [/^\+([\d.]+) USD \/ tháng$/, m => `+${m[1].replace(/\./g, ",")} USD / month`],
+  [/^So sánh 4 tòa bất kỳ trong ([\d.]+) tòa$/, m => `Compare any 4 of ${m[1].replace(/\./g, ",")} buildings`],
+  [/^Tính từ dữ liệu VietOffice ngày (.+) \(tỷ giá tham khảo 25\.500 VNĐ\/USD\)\. Chưa gồm phí gửi xe và điện lạnh ngoài giờ\.$/, "Calculated from VietOffice live data on $1 (ref. rate 25,500 VND/USD). Excludes parking and overtime A/C."],
+  [/^(\d+) tầng · (\d+) hầm · Sàn (.+)$/, "$1 floors · $2 basements · Floor plate $3"],
   [/^Trục đường · (.+)$/, m => `Street corridor · ${enTok(m[1])}`],
   [/^Đường (.+) có (\d+) tòa văn phòng trong giỏ hàng VietOffice, thuộc (.+)\. Hồ sơ từng tòa ghi hạng, mặt sàn, phí quản lý và điều khoản thuê\.$/,
     m => `${m[1]} Street has ${m[2]} office buildings in the VietOffice portfolio, in ${enTok(m[3]).replace(/ và (\d+) phường khác/, " and $1 more wards")}. Each building profile lists grade, floor plate, management fee and lease terms.`],
