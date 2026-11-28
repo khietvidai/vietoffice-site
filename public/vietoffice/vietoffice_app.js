@@ -365,7 +365,7 @@ function renderHome() {
   const top3Arts = DB.articles.slice(0, 3);
   const heroBg = imgUrl(DB.company.hero);
   const ngay = (DB.generatedAt || "").split("-").reverse().join("/");
-  const segA = SEG_BY_SLUG.get("van-phong-hang-a.htm"), segB = SEG_BY_SLUG.get("van-phong-hang-b.htm");
+  const segA = SEG_BY_SLUG.get("van-phong-hang-a.htm"), segB = SEG_BY_SLUG.get("van-phong-hang-b.htm"), segGiaRe = SEG_BY_SLUG.get("van-phong-gia-re.htm");
   const nhomPhanKhuc = [
     { ten: "Cần hình ảnh và quy mô", mo: "Trụ sở, đội lớn, tiếp khách quốc tế.", o: [
       { slug: "van-phong-hang-a.htm", title: "Văn Phòng Hạng A", stat: `${segCount("van-phong-hang-a.htm", s.gradeACount)} tòa · ${segA?.priceMin || 11}–${segA?.priceMax || 70} USD/m²`, desc: "Dành cho đội ngũ tiếp khách quốc tế ở lõi Quận 1, Quận 3 và Thủ Thiêm.", pr: "kpi-core" },
@@ -373,7 +373,8 @@ function renderHome() {
     ] },
     { ten: "Cần cân bằng chi phí", mo: "Hình ảnh chuyên nghiệp, ngân sách được kiểm soát.", o: [
       { slug: "van-phong-hang-b.htm", title: "Văn Phòng Hạng B", stat: `${segCount("van-phong-hang-b.htm", s.gradeBCount)} tòa · ${segB?.priceMin || 10}–${segB?.priceMax || 45} USD/m²`, desc: "Sàn rộng, vị trí trung tâm, chi phí hằng tháng vừa phải.", pr: "kpi-core" },
-      { slug: "van-phong-hang-c.htm", title: "Văn Phòng Hạng C", stat: `${segCount("van-phong-hang-c.htm", s.gradeCCount)} tòa · Từ 7 USD/m²`, desc: "Diện tích 30–300 m² cho đội nhỏ cần giữ chi phí thấp.", pr: "" }
+      { slug: "van-phong-hang-c.htm", title: "Văn Phòng Hạng C", stat: `${segCount("van-phong-hang-c.htm", s.gradeCCount)} tòa · Từ 7 USD/m²`, desc: "Diện tích 30–300 m² cho đội nhỏ cần giữ chi phí thấp.", pr: "" },
+      { slug: "van-phong-gia-re.htm", title: "Văn Phòng Giá Rẻ", stat: `${segCount("van-phong-gia-re.htm", 80)} tòa · ${segGiaRe?.priceMin || 7}–${segGiaRe?.priceMax || 20} USD/m²`, desc: "Tối ưu ngân sách vận hành hằng tháng, đầy đủ tiện ích làm việc cơ bản.", pr: "kpi-core" }
     ] },
     { ten: "Cần vào làm ngay", mo: "Không thi công, không chờ bàn giao.", o: [
       { slug: "van-phong-tron-goi.htm", title: "Trọn Gói &amp; Co-Working", stat: `${segCount("van-phong-tron-goi.htm", s.tronGoiCount)} tòa · Vào làm trong ngày`, desc: "Nội thất và phòng họp có sẵn, đội ngũ dọn vào là làm việc.", pr: "kpi-core" },
@@ -602,7 +603,7 @@ function renderHome() {
         <div class="sec-hd">
           <div>
             <span class="sec-kicker">Chọn theo cách đội ngũ làm việc</span>
-            <h2 class="sec-title">Ba nhu cầu, sáu loại không gian</h2>
+            <h2 class="sec-title">Ba nhu cầu, bảy loại không gian</h2>
           </div>
         </div>
         <div class="lx-dong-co">
@@ -2717,7 +2718,7 @@ const EN_DICT = {
   "Địa chỉ đăng ký kinh doanh trung tâm, lễ tân chuyên nghiệp, nhận thư từ và phòng họp theo giờ.": "A central registered business address, professional reception, mail handling and hourly meeting rooms.",
   "Không gian làm việc đầy đủ nội thất, phòng họp chuẩn quốc tế sẵn sàng vận hành trong ngày.": "Fully furnished workspace and international-standard meeting rooms, ready the same day.",
   "Trọn Gói & Co-Working": "Serviced & Co-Working", "Văn Phòng Hạng A": "Grade A Offices", "Văn Phòng Hạng B": "Grade B Offices",
-  "Văn Phòng Hạng C": "Grade C Offices", "Tòa Nhà Nguyên Căn": "Whole Buildings", "Dịch Vụ Văn Phòng Ảo": "Virtual Office Service",
+  "Văn Phòng Hạng C": "Grade C Offices", "Văn Phòng Giá Rẻ": "Budget Offices", "Tòa Nhà Nguyên Căn": "Whole Buildings", "Dịch Vụ Văn Phòng Ảo": "Virtual Office Service",
   "Các tòa nhà văn phòng tiêu biểu tại TP.HCM": "Featured office buildings in HCMC", "Tiêu biểu": "Featured",
   "Xóa bộ lọc": "Clear filters", "Đồng hành cùng doanh nghiệp từ khảo sát đến ngày nhận bàn giao.": "With you from first site visit to handover day.",
   "Tiếp nhận bài toán & tiêu chuẩn vận hành": "Understand your brief & operating needs",
@@ -2843,6 +2844,7 @@ const EN_DICT = {
   "Chọn theo khu vực": "Choose by area",
   "Mỗi quận, mỗi phường mới mở ra đủ giỏ hàng và bảng giá của khu vực đó.": "Each district and new ward opens its full listings and price table.",
   "Chọn theo cách đội ngũ làm việc": "Choose by how your team works",
+  "Ba nhu cầu, bảy loại không gian": "Three needs, seven types of space",
   "Ba nhu cầu, sáu loại không gian": "Three needs, six types of space",
   "Cần hình ảnh và quy mô": "Image and scale",
   "Trụ sở, đội lớn, tiếp khách quốc tế.": "Headquarters, large teams, international visitors.",
@@ -2854,6 +2856,7 @@ const EN_DICT = {
   "Một tòa riêng cho trụ sở hoặc showroom, toàn quyền về nhận diện.": "A building of your own for a headquarters or showroom, with full control of your identity.",
   "Sàn rộng, vị trí trung tâm, chi phí hằng tháng vừa phải.": "Generous floors, central locations, moderate monthly cost.",
   "Diện tích 30–300 m² cho đội nhỏ cần giữ chi phí thấp.": "30–300 m² for small teams keeping costs low.",
+  "Tối ưu ngân sách vận hành hằng tháng, đầy đủ tiện ích làm việc cơ bản.": "Optimised for lower monthly running costs, with essential office amenities.",
   "Nội thất và phòng họp có sẵn, đội ngũ dọn vào là làm việc.": "Furniture and meeting rooms in place: your team moves in and starts work.",
   "Địa chỉ đăng ký kinh doanh ở trung tâm, lễ tân, nhận thư và phòng họp theo giờ.": "A central registered address, reception, mail handling and hourly meeting rooms.",
   "Cách chúng tôi làm việc": "How we work",
