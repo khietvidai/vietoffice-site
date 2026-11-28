@@ -1859,3 +1859,56 @@
     .lx-hub .vo-table .mono-val { white-space: normal; }
   }
 
+  select.js-sel,
+  select.cf-ctrl {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23003860' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-size: 14px 14px;
+    cursor: pointer;
+    text-overflow: ellipsis;
+  }
+  select.js-sel::-ms-expand,
+  select.cf-ctrl::-ms-expand { display: none; }
+
+  select.cf-ctrl {
+    background-color: transparent;
+    background-position: right 2px center;
+    padding-right: 24px;
+  }
+
+  .js-inp,
+  select.js-sel {
+    height: 44px;
+    border-radius: 2px;
+    border: 1px solid rgba(0, 56, 96, 0.18);
+    background-color: #ffffff;
+    color: var(--lx-muc, #0a1f33);
+    font-size: 13.5px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+  }
+  select.js-sel {
+    padding: 0 42px 0 14px;
+    background-position: right 14px center;
+  }
+  .js-inp:hover,
+  select.js-sel:hover {
+    border-color: rgba(0, 56, 96, 0.44);
+  }
+  .js-inp:focus,
+  select.js-sel:focus {
+    border-color: #003860;
+    background-color: #ffffff;
+    box-shadow: 0 0 0 3px rgba(0, 56, 96, 0.08);
+  }
+  .ward-js-controls .js-btn {
+    height: 44px;
+    border-radius: 2px;
+    background: var(--lx-nhan, #003860);
+    padding: 0 20px;
+  }
+  .ward-js-controls .js-btn:hover { background: var(--lx-cam, #b85a00); }
+
+
